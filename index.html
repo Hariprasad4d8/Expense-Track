@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Expense Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Login Screen -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card card">
+      <h1 class="logo text-center">Family Expense</h1>
+      <p id="loginMessage" class="text-secondary text-center mb-4">Login</p>
+      
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <input type="text" id="loginUsername" class="input-field" placeholder="Username" required>
+        </div>
+        <div class="form-group">
+          <input type="password" id="loginPassword" class="input-field" placeholder="Password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-full mt-4" id="btnLogin">Login</button>
+      </form>
+      
+      <div class="text-center mt-4">
+        <button type="button" id="btnToggleAuthMode" class="btn btn-ghost text-secondary" style="font-size: 0.75rem;">New user? Create an account</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appContainer" class="app-container hidden">
+    <header class="app-header">
+      <div class="logo">Family Expense</div>
+      <div class="header-actions">
+        <button id="btnSettings" class="btn btn-ghost" aria-label="Settings">⚙️</button>
+        <button id="btnDataTools" class="btn btn-ghost" aria-label="Data Tools">📁</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Dashboard -->
+      <section class="dashboard">
+        <div class="summary-cards">
+          <div class="card summary-card">
+            <h2 class="card-title">Income</h2>
+            <p id="summaryIncome" class="summary-value text-success">₹0.00</p>
+          </div>
+          <div class="card summary-card">
+            <h2 class="card-title">Expenses</h2>
+            <p id="summaryExpense" class="summary-value text-error">₹0.00</p>
+          </div>
+          <div class="card summary-card">
+            <h2 class="card-title">Net Balance</h2>
+            <p id="summaryNet" class="summary-value">₹0.00</p>
+          </div>
+        </div>
+
+        <div class="budget-section card">
+          <h2 class="card-title">Monthly Budget</h2>
+          <div class="budget-progress-container">
+            <div class="budget-bar">
+              <div id="budgetFill" class="budget-fill"></div>
+            </div>
+            <div class="budget-text">
+              <span id="budgetSpent">₹0.00 spent</span>
+              <span id="budgetTotal">of ₹0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="category-breakdown card">
+          <h2 class="card-title">Top Spending Categories</h2>
+          <div id="categoryBreakdownList" class="category-list"></div>
+        </div>
+
+        <div class="chart-section card">
+           <h2 class="card-title">Spend Trend (This Month)</h2>
+           <canvas id="trendChart" width="400" height="150"></canvas>
+        </div>
+      </section>
+
+      <!-- Transactions List -->
+      <section class="transactions-section">
+        <div class="section-header">
+          <h2>Transactions</h2>
+          <button id="btnAddTransaction" class="btn btn-primary" aria-label="Add Transaction">+ Add</button>
+        </div>
+
+        <div class="filters-bar card">
+          <input type="text" id="searchInput" placeholder="Search notes..." class="input-field search-input" aria-label="Search transactions">
+          <div class="filter-group">
+            <select id="filterType" class="input-field" aria-label="Filter by type">
+              <option value="all">All Types</option>
+              <option value="expense">Expenses</option>
+              <option value="income">Income</option>
+            </select>
+            <select id="filterCategory" class="input-field" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+              <!-- Populated dynamically -->
+            </select>
+            <input type="month" id="filterMonth" class="input-field" aria-label="Filter by month">
+            <button id="btnResetFilters" class="btn btn-secondary" aria-label="Reset Filters">Reset</button>
+          </div>
+        </div>
+
+        <div id="transactionsList" class="transactions-list">
+          <!-- Transactions grouped by date will be rendered here -->
+        </div>
+        
+        <div id="emptyState" class="empty-state hidden">
+          <p>No transactions found.</p>
+          <button id="btnEmptyAdd" class="btn btn-primary">Add a transaction</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add/Edit Transaction Modal -->
+  <div id="transactionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content card">
+      <h2 id="modalTitle" class="card-title">Add Transaction</h2>
+      <form id="transactionForm">
+        <input type="hidden" id="txnId">
+        
+        <div class="form-group row-radio">
+          <label>
+            <input type="radio" name="txnType" value="expense" checked> Expense
+          </label>
+          <label>
+            <input type="radio" name="txnType" value="income"> Income
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="txnAmount">Amount</label>
+          <input type="number" id="txnAmount" class="input-field" step="0.01" min="0.01" required>
+        </div>
+
+        <div class="form-group">
+          <label for="txnCategory">Category</label>
+          <input type="text" id="txnCategory" class="input-field" required list="categoryList">
+          <datalist id="categoryList">
+            <option value="Food">
+            <option value="Transport">
+            <option value="Utilities">
+            <option value="Entertainment">
+            <option value="Salary">
+          </datalist>
+        </div>
+
+        <div class="form-group">
+          <label for="txnDate">Date</label>
+          <input type="date" id="txnDate" class="input-field" required>
+        </div>
+
+        <div class="form-group">
+          <label for="txnNote">Note (Optional)</label>
+          <input type="text" id="txnNote" class="input-field">
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content card">
+      <h2 id="settingsTitle" class="card-title">Settings</h2>
+      <form id="settingsForm">
+        <div class="form-group">
+          <label for="settingCurrency">Currency Symbol</label>
+          <input type="text" id="settingCurrency" class="input-field" required>
+        </div>
+        <div class="form-group">
+          <label for="settingBudget">Monthly Budget</label>
+          <input type="number" id="settingBudget" class="input-field" step="1" min="0">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Data Tools Modal -->
+  <div id="dataToolsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dataToolsTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content card">
+      <h2 id="dataToolsTitle" class="card-title">Data Tools</h2>
+      <div class="data-actions">
+        <button id="btnExportCSV" class="btn btn-secondary w-full">Export to CSV</button>
+        <button id="btnExportJSON" class="btn btn-secondary w-full">Export to JSON</button>
+        
+        <hr class="divider">
+        
+        <div class="form-group">
+          <label for="importFile">Import from JSON</label>
+          <input type="file" id="importFile" accept=".json" class="input-field">
+        </div>
+
+        <div class="form-group">
+          <label for="importCSVFile">Import from CSV</label>
+          <input type="file" id="importCSVFile" accept=".csv" class="input-field">
+        </div>
+        
+        <hr class="divider">
+        
+        <button id="btnResetData" class="btn btn-destructive w-full">Reset All Data</button>
+      </div>
+      <div class="modal-actions mt-4">
+        <button type="button" class="btn btn-secondary modal-cancel w-full">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Snackbar/Toast Container -->
+  <div id="snackbarContainer" class="snackbar-container"></div>
+
+  <script src="utils.js"></script>
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
